@@ -1,5 +1,12 @@
 # kr-doc-mcp — Korean Documents, Business Days & Tax Withholding for AI Agents
 
+[![MCPize](https://img.shields.io/badge/MCPize-Try%20Free%20%C2%B7%2050%20calls%2Fmo-6E56CF)](https://mcpize.com/mcp/kr-doc-mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)](tests)
+
+**[Try Free on MCPize →](https://mcpize.com/mcp/kr-doc-mcp)** — Free tier: 50 tool calls/month at $0. Pro: $9/month for 1,000 calls. Or self-host the MIT code.
+
 An MCP server that gives AI agents three tools they **cannot reliably do on their own**:
 
 | Tool | What it does | Why an LLM can't do it alone |
@@ -8,7 +15,52 @@ An MCP server that gives AI agents three tools they **cannot reliably do on thei
 | `kr_business_days_calc` | Adds/counts **Korean business days** with the official public-holiday calendar **2024–2035**, including **substitute holidays (대체공휴일)**, election days and temporary holidays | Substitute-holiday rules are year-specific (Seollal/Chuseok only get a substitute when a Sunday overlaps; 제헌절·노동절 became holidays in 2026; 1/1 and 현충일 never do). Models hallucinate these dates |
 | `kr_vat_and_withholding_calc` | Exact **Korean VAT 10% + withholding tax** settlement tables (freelancer 3.3% = 3% + 0.3%, other income 8.8% effective on gross, general other income 22% via custom rate, VAT-inclusive or VAT-exclusive) | Multi-step decimal tax math with Korean invoice line items; easy to get rounding or the withholding base wrong |
 
-**Stateless · No API keys · No external calls · Document content stays in memory (not written to disk or logged) · Runs in a 512 MB container (MCPize free hosting tier).**
+**Stateless · No external calls · Document content stays in memory (not written to disk or logged) · Runs in a 512 MB container (MCPize hosting tier).**
+
+---
+
+## Quick start (30 seconds)
+
+1. Open the **[MCPize listing](https://mcpize.com/mcp/kr-doc-mcp)** and create a free account to get your API key. The **Free** plan includes 50 tool calls per month.
+2. Connect your MCP client:
+
+**Cursor** — add to `~/.cursor/mcp.json` (or `.cursor/mcp.json` in a project):
+
+```json
+{
+  "mcpServers": {
+    "kr-doc-mcp": {
+      "url": "https://kr-doc-mcp.mcpize.run",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+**Claude Desktop / claude.ai / mobile** — on the MCPize listing click **Add it to Claude**, then click **Add** and **Connect**, and sign in with MCPize. It adds `kr-doc-mcp` as a custom connector.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http --scope user kr-doc-mcp https://kr-doc-mcp.mcpize.run \
+  --header "Authorization: Bearer YOUR_API_KEY"
+```
+
+**VS Code:**
+
+```bash
+code --add-mcp '{"name":"kr-doc-mcp","type":"http","url":"https://kr-doc-mcp.mcpize.run","headers":{"Authorization":"Bearer YOUR_API_KEY"}}'
+```
+
+Replace `YOUR_API_KEY` with the key from your MCPize dashboard. No account? Run it yourself — see [Local development](#local-development-from-this-repository).
+
+### What you can ask
+
+- **HWPX → Markdown:** "이 hwpx 계약서를 마크다운으로 정리해줘 — 표는 그대로 유지해." → `parse_hwpx_to_markdown`
+- **Korean business days:** "2026-12-24부터 영업일 기준 3일 뒤가 언제야?" → `kr_business_days_calc`
+- **VAT + 3.3% withholding:** "공급가 3,300,000원 프리랜서 인보이스 정산표 만들어줘." → `kr_vat_and_withholding_calc`
 
 ---
 
@@ -125,44 +177,62 @@ The response also includes `invoice`, `withholding`, `payout` objects with unrou
 
 | Plan | Price | What you get |
 | --- | --- | --- |
-| **Free** | $0 | 20 tool calls / month — enough to try all three tools |
-| **Pro** | **$5 / month** | 1,000 tool calls / month, all three tools |
-| Enterprise / heavy use | Contact | Higher limits or self-host (MIT code) |
+| **Free** | **$0** | **50 tool calls / month** (10 requests/min) — enough to try all three tools |
+| **Pro** | **$9 / month** (or $90/year) | 1,000 tool calls / month (50 requests/min), all three tools |
+| Enterprise / heavy use | Self-host | MIT code, no limits when you run it locally |
 
-The tools are deterministic and use no LLM tokens of their own: the server is stateless, requires no API keys or external services, and uses only the Python standard library for parsing, holiday and tax logic. Plan limits are set on the MCPize listing.
+The tools are deterministic and use no LLM tokens of their own: the server is stateless, requires no external services, and uses only the Python standard library for parsing, holiday and tax logic. Plan limits are set on the MCPize listing; payment and API keys are handled by the MCPize gateway.
 
 ---
 
 ## Connect
 
-The server speaks **Streamable HTTP** at `/mcp` (stateless, JSON responses) and exposes `GET /health`. On MCPize the endpoint is served over HTTPS at the gateway URL shown in your MCPize dashboard (replace the example host below with your instance's URL). The server itself reads no credentials; access is handled by the MCPize gateway.
+### Hosted on MCPize (recommended)
 
-**Claude Desktop / Cursor / other MCP clients (remote):**
+The MCPize listing gives the exact connection settings: **Streamable HTTP at `https://kr-doc-mcp.mcpize.run`** with the header `Authorization: Bearer YOUR_API_KEY` (the gateway URL has no `/mcp` suffix — copy it as shown on the listing). Your API key comes from the MCPize dashboard after you pick a plan.
+
+| Client | How to connect |
+| --- | --- |
+| Claude Desktop / claude.ai / mobile | Click **Add it to Claude** on the [MCPize listing](https://mcpize.com/mcp/kr-doc-mcp), then click **Add** and **Connect**, and sign in with MCPize |
+| Cursor | Add the JSON below to `~/.cursor/mcp.json` or `.cursor/mcp.json` |
+| Claude Code | `claude mcp add --transport http --scope user kr-doc-mcp https://kr-doc-mcp.mcpize.run --header "Authorization: Bearer YOUR_API_KEY"` |
+| VS Code | `code --add-mcp '{"name":"kr-doc-mcp","type":"http","url":"https://kr-doc-mcp.mcpize.run","headers":{"Authorization":"Bearer YOUR_API_KEY"}}'` |
 
 ```json
 {
   "mcpServers": {
     "kr-doc-mcp": {
-      "url": "https://kr-doc-mcp.mcpize.run/mcp"
+      "url": "https://kr-doc-mcp.mcpize.run",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
     }
   }
 }
 ```
 
-**Claude Code:**
+### Local development (from this repository)
 
-```bash
-claude mcp add --transport http kr-doc-mcp https://kr-doc-mcp.mcpize.run/mcp
-```
-
-**Local development (from this repository, Python 3.11+):**
+Requires Python 3.11+ (tested on 3.12). The FastMCP app speaks Streamable HTTP at `/mcp` on `http://127.0.0.1:8080` and exposes `GET /health`; it needs no API key.
 
 ```bash
 uv sync
-uv run pytest                       # 100+ unit + MCP protocol tests
+uv run pytest                       # 119 unit + MCP protocol tests
 uv run python -m kr_doc_mcp.server  # http://127.0.0.1:8080/mcp, health at /health
 KR_DOC_MCP_ALLOW_FILE_PATH=1 uv run python -m kr_doc_mcp.server  # enable local file_path input
 # or inspect with: npx @modelcontextprotocol/inspector  (Streamable HTTP → http://127.0.0.1:8080/mcp)
+```
+
+Local client config (no account, no API key):
+
+```json
+{
+  "mcpServers": {
+    "kr-doc-mcp": {
+      "url": "http://127.0.0.1:8080/mcp"
+    }
+  }
+}
 ```
 
 ## Use cases
@@ -185,8 +255,14 @@ KR_DOC_MCP_ALLOW_FILE_PATH=1 uv run python -m kr_doc_mcp.server  # enable local 
 * **Holiday data as of 2026-12-21.** Rules: 「공휴일에 관한 법률」 제2조·제3조 and 「관공서의 공휴일에 관한 규정」 제2조·제3조 (대통령령 제36290호, 2026-04-30 개정). Lunar anchors follow KASI lunar tables / 월력요항; 2028+ are provisional.
 * **Not legal or tax advice.** The tax tool covers the general VAT 10% and withholding rates (3.3% freelancer business income; 8.8% effective rate on gross for other income with 60% deemed expenses such as manuscripts and one-off lectures — 20% of the 40% taxable base plus 0.8% local tax; general other income without deemed expenses is 22%, entered via `custom` with `withholding_rate_percent=22`). Simplified-taxpayer (간이과세), exempt (면세), zero-rated (영세율) and tax-credit cases are not modelled. Check with a tax professional for filings.
 * **HWPX scope:** body text, headings, tables, metadata, pictures (placeholder) and equations are extracted. Headers/footers, footnotes, comments, tracked changes, text boxes in drawings and embedded OLE objects are skipped. Legacy binary `.hwp` is not supported (convert to `.hwpx` in Hangul first).
-* **Privacy:** documents are parsed in memory per request. Document contents are not written to disk, logged, or sent to any third-party API; server logs hold only operational metadata (startup, health checks, and error codes/messages such as an invalid archive part name, never cell text). No credentials or secrets are required.
+* **Privacy:** documents are parsed in memory per request. Document contents are not written to disk, logged, or sent to any third-party API; server logs hold only operational metadata (startup, health checks, and error codes/messages such as an invalid archive part name, never cell text). The server itself needs no credentials; self-hosted it uses no API key, and on MCPize the gateway handles your API key.
 * **File access:** the `file_path` input is disabled by default (hosted servers cannot read server-local files). Pass documents as `base64_data`; enable `file_path` only for local/stdio use with `KR_DOC_MCP_ALLOW_FILE_PATH=1`.
+
+## Related
+
+- **Apify Actor — [Korean HWP/HWPX Converter](https://apify.com/listenable_target_xto/korean-hwp-converter)** — pay-per-document ($0.03/document) conversion of `.hwp` (HWP 5.x binary) and `.hwpx` files from URLs into Markdown, plain text and JSON tables. Use the Actor for bulk jobs or legacy `.hwp`; use `kr-doc-mcp` when your agent needs the parsed text inline together with Korean business-day and VAT tools.
+- **MCPize listing** — https://mcpize.com/mcp/kr-doc-mcp
+- **Source code** — https://github.com/junghs2288-alt/kr-doc-mcp
 
 ## Project layout
 
@@ -206,7 +282,7 @@ Dockerfile      optional container build
 
 ## Self-hosting
 
-The code is MIT-licensed and runs anywhere Python 3.11+ runs:
+The code is MIT-licensed and runs anywhere Python 3.11+ runs (Docker image uses Python 3.13):
 
 ```bash
 docker build -t kr-doc-mcp .

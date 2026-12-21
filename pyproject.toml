@@ -8,8 +8,8 @@ license = "MIT"
 dependencies = ["fastmcp>=4.2.10,<5"]
 
 [project.urls]
-Homepage = "https://mcpize.com"
-Documentation = "https://mcpize.com/docs"
+Homepage = "https://mcpize.com/mcp/kr-doc-mcp"
+Repository = "https://github.com/junghs2288-alt/kr-doc-mcp"
 
 [project.scripts]
 kr-doc-mcp = "kr_doc_mcp.server:main"
