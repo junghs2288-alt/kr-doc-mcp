@@ -4,6 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![tests](https://img.shields.io/badge/tests-119%20passing-brightgreen)](tests)
+[![Glama](https://glama.ai/mcp/servers/junghs2288-alt/kr-doc-mcp/badges/score.svg)](https://glama.ai/mcp/servers/junghs2288-alt/kr-doc-mcp)
 
 **[Try Free on MCPize →](https://mcpize.com/mcp/kr-doc-mcp)** — Free tier: 50 tool calls/month at $0. Pro: $9/month for 1,000 calls. Or self-host the MIT code.
 
@@ -262,6 +263,7 @@ Local client config (no account, no API key):
 
 - **Apify Actor — [Korean HWP/HWPX Converter](https://apify.com/listenable_target_xto/korean-hwp-converter)** — pay-per-document ($0.03/document) conversion of `.hwp` (HWP 5.x binary) and `.hwpx` files from URLs into Markdown, plain text and JSON tables. Use the Actor for bulk jobs or legacy `.hwp`; use `kr-doc-mcp` when your agent needs the parsed text inline together with Korean business-day and VAT tools.
 - **MCPize listing** — https://mcpize.com/mcp/kr-doc-mcp
+- **Glama listing** — https://glama.ai/mcp/servers/junghs2288-alt/kr-doc-mcp
 - **Source code** — https://github.com/junghs2288-alt/kr-doc-mcp
 
 ## Project layout
