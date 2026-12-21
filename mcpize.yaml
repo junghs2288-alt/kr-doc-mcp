@@ -1,0 +1,13 @@
+version: 1
+runtime: python
+entry: src/kr_doc_mcp/server.py
+
+build:
+  install: uv sync --frozen --no-dev
+
+startCommand:
+  type: http
+  command: .venv/bin/python -m kr_doc_mcp.server
+
+configSchema:
+  source: code
