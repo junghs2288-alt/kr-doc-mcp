@@ -8,6 +8,8 @@
 
 **[Try Free on MCPize →](https://mcpize.com/mcp/kr-doc-mcp)** — Free tier: 50 tool calls/month at $0. Pro: $9/month for 1,000 calls. Or self-host the MIT code.
 
+**한국어:** 한글 `.hwpx` → 마크다운 변환, 대한민국 영업일·공휴일(대체공휴일) 계산 2024–2035, 부가세 10%·3.3% 원천징수 정산표 — AI 에이전트(Claude, Cursor, VS Code)가 직접 부르는 MCP 서버.
+
 An MCP server that gives AI agents three tools they **cannot reliably do on their own**:
 
 | Tool | What it does | Why an LLM can't do it alone |
@@ -262,6 +264,7 @@ Local client config (no account, no API key):
 ## Related
 
 - **Apify Actor — [Korean HWP/HWPX Converter](https://apify.com/listenable_target_xto/korean-hwp-converter)** — pay-per-document ($0.03/document) conversion of `.hwp` (HWP 5.x binary) and `.hwpx` files from URLs into Markdown, plain text and JSON tables. Use the Actor for bulk jobs or legacy `.hwp`; use `kr-doc-mcp` when your agent needs the parsed text inline together with Korean business-day and VAT tools.
+- **Apify Actor — [Korean Legal Interest Calculator](https://apify.com/listenable_target_xto/korean-legal-interest-calculator)** — batch 한국 법정이자·지연손해금·연체이자, 이자제한법·대부업법 이자 상한 and court claim wording ($0.01 per calculated claim).
 - **MCPize listing** — https://mcpize.com/mcp/kr-doc-mcp
 - **Glama listing** — https://glama.ai/mcp/servers/junghs2288-alt/kr-doc-mcp
 - **Source code** — https://github.com/junghs2288-alt/kr-doc-mcp
